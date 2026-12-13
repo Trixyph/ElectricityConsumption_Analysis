@@ -1,7 +1,12 @@
 {
- "version": "v2",
- "trained": "2026-11-19",
- "algorithm": "RandomForest (200 trees)",
- "cv_pr_auc": 0.982,
- "previous_version": "v1"
+    "version": "v2",
+    "trained": "2026-12-13",
+    "algorithm": "RandomForest (200 trees)",
+    "threshold": 0.207979797979798,
+    "test_pr_auc": 0.9493574671414156,
+    "previous_test_pr_auc": 0.9043623680504047,
+    "test_recall": 0.9272727272727272,
+    "improvement": 0.04499509909101085,
+    "previous_version": "v1",
+    "approved": true
 }

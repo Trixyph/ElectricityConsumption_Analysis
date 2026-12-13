@@ -1,8 +1,14 @@
 {
- "version": "v1",
- "trained": "2026-11-16",
- "data": "initial_data.csv (train subset)",
- "algorithm": "Random Forest (Tuned)",
- "cv_pr_auc": 0.751,
- "random_state": 29
+    "version": "v1",
+    "trained": "2026-11-16",
+    "data": "initial_data.csv (train subset)",
+    "algorithm": "Random Forest (Tuned)",
+    "cv_average_precision": 0.751,
+    "random_state": 29,
+    "threshold": 0.198080808081,
+    "test_pr_auc": 0.943,
+    "test_recall": 0.857,
+    "test_precision": 0.828,
+    "test_f1": 0.842,
+    "test_error_cost": 45
 }

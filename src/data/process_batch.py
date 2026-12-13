@@ -12,11 +12,16 @@ from quality import check_quality
 from features import clean
 
 BASE_DIR = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-MODEL_PATH = os.path.join(BASE_DIR, 'models', 'model_v1.joblib')
+MODELS_DIR = os.path.join(BASE_DIR, 'models')
 REPORT_DIR = os.path.join(BASE_DIR, 'reports')
 
-THRESHOLD = 0.139
-MODEL_VERSION = "v1"
+with open(os.path.join(MODELS_DIR, 'current.json'),
+          'r', encoding='utf-8') as f:
+    config = json.load(f)
+
+MODEL_PATH = os.path.join(MODELS_DIR, config['model_file'])
+THRESHOLD = float(config['threshold'])
+MODEL_VERSION = config['version']
 
 def pr_auc_score(y_true, y_proba):
     precision, recall, _ = precision_recall_curve(y_true, y_proba)
