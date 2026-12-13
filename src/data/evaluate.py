@@ -37,8 +37,18 @@ def main():
     df = clean(df)
     
     n = len(df)
+    train_end = int(n * 0.70)
     val_end = int(n * 0.85)
+
+    df_val = df.iloc[train_end:val_end].copy()
     df_test = df.iloc[val_end:].copy()
+
+    y_val = (df_val['Anomaly_Label'] == 'Abnormal').astype(int)
+    X_val = df_val.drop(columns=['Anomaly_Label'])
+
+    y_proba_val = model.predict_proba(X_val)[:, 1]
+
+    print(f"Размер валидации: {len(df_val)} строк")
     
     y_test = (df_test['Anomaly_Label'] == 'Abnormal').astype(int)
     X_test = df_test.drop(columns=['Anomaly_Label'])
@@ -51,13 +61,15 @@ def main():
     pr_ci = bootstrap_ci(y_test, y_proba, pr_auc_score)
     print(f"   PR-AUC: {pr_auc:.3f} (95% ДИ: {pr_ci[0]:.3f} - {pr_ci[1]:.3f})")
     
-    print("\n3. Поиск оптимального порога (FN=10, FP=1):")
+    print("\n3. Поиск порога на Validation (FN=10, FP=1):")
     thresholds = np.linspace(0.01, 0.99, 100)
     costs = []
     for t in thresholds:
-        y_pred = (y_proba >= t).astype(int)
-        tn, fp, fn, tp = confusion_matrix(y_test, y_pred).ravel()
-        cost = fn * 10 + fp * 1
+        y_pred = (y_proba_val >= t).astype(int)
+        tn, fp, fn, tp = confusion_matrix(
+            y_val, y_pred, labels=[0, 1]
+        ).ravel()
+        cost = fn * 10 + fp
         costs.append(cost)
         
     best_t = thresholds[np.argmin(costs)]
@@ -65,6 +77,15 @@ def main():
     
     y_pred_opt = (y_proba >= best_t).astype(int)
     print(f"   При пороге {best_t:.3f}: Recall={recall_score(y_test, y_pred_opt):.3f}, Precision={precision_score(y_test, y_pred_opt):.3f}")
+    print(f"   Точное значение порога: {best_t:.12f}")
+    print(f"   F1-score: {f1_score(y_test, y_pred_opt):.3f}")
+
+    tn, fp, fn, tp = confusion_matrix(
+        y_test, y_pred_opt, labels=[0, 1]
+    ).ravel()
+
+    print(f"   TN={tn}, FP={fp}, FN={fn}, TP={tp}")
+    print(f"   Стоимость ошибок: {10 * fn + fp}")
     
     fig, axes = plt.subplots(1, 2, figsize=(12, 5))
     cm_std = confusion_matrix(y_test, (y_proba >= 0.5).astype(int))

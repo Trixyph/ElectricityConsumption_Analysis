@@ -44,7 +44,7 @@ def main():
     train_end = int(len(df_train) * 0.70)
     expected_consumed = df_train.iloc[:train_end]['Electricity_Consumed'].values
     
-    BATCH_THRESHOLD = 0.139
+    BATCH_THRESHOLD = 0.198080808081
     
     print("\n2. Обработка новых порций.")
     batches = sorted(glob.glob(os.path.join(INCOMING_DIR, 'batch_*.csv')))

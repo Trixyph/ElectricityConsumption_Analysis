@@ -1,0 +1,5 @@
+{
+    "version": "v1",
+    "model_file": "model_v1.joblib",
+    "threshold": 0.198080808081
+}
